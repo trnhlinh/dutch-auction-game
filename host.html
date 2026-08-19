@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chủ Tọa - Phiên Đấu Giá Kín</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Be+Vietnam+Pro:wght@300;400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            cream: '#fdfbf7',
+                            pink: '#f2dede',
+                            rose: '#d9a8a8',
+                            green: '#4a5e42',
+                            dark: '#2c2925'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                        sans: ['"Be Vietnam Pro"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes fomo-glow {
+            0% { transform: scale(1); box-shadow: 0 0 0 rgba(240,168,168,0); border-color: rgba(74,94,66,0.3); }
+            10% { transform: scale(1.08); box-shadow: 0 0 40px rgba(240,168,168,0.9); border-color: rgba(240,168,168,1); background-color: rgba(240,168,168,0.15); }
+            100% { transform: scale(1); box-shadow: 0 0 0 rgba(240,168,168,0); border-color: rgba(74,94,66,0.3); }
+        }
+        .fomo-active {
+            animation: fomo-glow 2s cubic-bezier(0.1, 0.9, 0.2, 1) forwards;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body class="bg-brand-dark text-brand-cream font-sans antialiased min-h-screen p-8 lg:p-12 relative overflow-x-hidden">
+    <!-- Subtle background image for the dark theme -->
+    <img src="tulip3.png" class="fixed -top-1/4 -right-1/4 w-[800px] opacity-[0.03] pointer-events-none blur-xl" />
+
+    <div class="max-w-7xl mx-auto relative z-10">
+        <header class="flex flex-col md:flex-row justify-between items-end border-b border-brand-green/30 pb-6 mb-12 gap-6">
+            <div>
+                <p class="text-brand-rose text-sm uppercase tracking-[0.2em] mb-2">Bảng điều khiển Trung tâm</p>
+                <h1 class="font-serif text-5xl lg:text-6xl text-brand-pink">Tulip Blanc</h1>
+            </div>
+            <div class="flex flex-col items-end gap-6">
+                <div class="flex gap-8 text-right">
+                    <div>
+                        <p class="text-brand-rose text-sm uppercase tracking-wider">Người Mua</p>
+                        <p class="font-serif text-4xl" id="host-bid-count">0</p>
+                    </div>
+                    <div>
+                        <p class="text-brand-rose text-sm uppercase tracking-wider">Số Lượng Đặt</p>
+                        <p class="font-serif text-4xl text-brand-pink"><span id="host-total-demand">0</span> <span class="text-xl text-brand-rose">/ 100 bó</span></p>
+                    </div>
+                </div>
+                <div class="flex gap-4">
+                    <button id="btn-start-auction" class="bg-brand-green hover:bg-[#3a4a34] text-white px-8 py-3 rounded uppercase tracking-wider text-sm font-medium transition-colors hidden shadow-[0_0_15px_rgba(74,94,66,0.5)]">
+                        BẮT ĐẦU ĐẤU GIÁ
+                    </button>
+                    <button id="btn-close-auction" class="bg-brand-rose hover:bg-[#d09d9d] text-brand-dark px-8 py-3 rounded uppercase tracking-wider text-sm font-medium transition-colors hidden">
+                        Chốt Sổ
+                    </button>
+                    <button id="btn-reset-auction" class="bg-gray-700 hover:bg-gray-600 text-white px-8 py-3 rounded uppercase tracking-wider text-sm font-medium transition-colors hidden">
+                        Làm lại từ đầu
+                    </button>
+                </div>
+            </div>
+        </header>
+
+
+
+        <div id="host-bids-list" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+            <!-- Bids -->
+        </div>
+
+        <!-- Result Overlay -->
+        <div id="host-result-section" class="hidden fixed inset-0 bg-brand-dark/95 backdrop-blur-md z-50 flex items-center justify-center p-8">
+            <div class="bg-brand-cream text-brand-dark max-w-4xl w-full rounded-xl p-12 text-center border border-brand-rose shadow-2xl overflow-hidden relative">
+                <img src="tulip3.png" class="absolute -right-20 -bottom-20 w-96 opacity-10 blur-sm pointer-events-none" />
+                
+                <h2 class="font-serif text-5xl text-brand-green mb-8 relative z-10">KẾT QUẢ PHIÊN ĐẤU GIÁ</h2>
+                
+                <div class="bg-brand-pink/20 border border-brand-rose p-8 rounded-lg mb-8 inline-block min-w-[50%] relative z-10">
+                    <p class="text-sm uppercase tracking-widest text-brand-rose mb-3">Giá chốt phiên (Clearing Price)</p>
+                    <h1 id="host-clearing-price" class="font-serif text-6xl text-brand-green">...</h1>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-6 mb-8 relative z-10 text-left max-w-2xl mx-auto">
+                    <div class="bg-white/80 backdrop-blur border border-brand-green/30 p-6 rounded-lg shadow-sm">
+                        <p class="text-xs uppercase tracking-widest text-brand-dark/60 mb-2">Tổng doanh thu</p>
+                        <h4 id="host-capital-raised" class="font-serif text-3xl text-brand-green">...</h4>
+                        <p class="text-[10px] uppercase tracking-wider text-brand-dark/40 mt-2">Giá chốt phiên × Số bó đã bán</p>
+                    </div>
+                    <div class="bg-white/80 backdrop-blur border border-brand-green/30 p-6 rounded-lg shadow-sm">
+                        <p class="text-xs uppercase tracking-widest text-brand-dark/60 mb-2">Thặng dư người mua</p>
+                        <h4 id="host-consumer-surplus" class="font-serif text-3xl text-brand-green">...</h4>
+                        <p class="text-[10px] uppercase tracking-wider text-brand-dark/40 mt-2">Σ (Giá đặt - Giá chốt) × Số lượng</p>
+                    </div>
+                </div>
+                
+                <div class="max-h-[40vh] overflow-y-auto mb-8 text-left bg-white rounded-lg border border-brand-pink relative z-10 shadow-inner">
+                    <table class="w-full" id="winners-table">
+                        <thead class="bg-brand-pink/30 sticky top-0 backdrop-blur-md">
+                            <tr>
+                                <th class="p-4 font-medium text-brand-green text-xs uppercase tracking-wider">Người mua</th>
+                                <th class="p-4 font-medium text-brand-green text-xs uppercase tracking-wider">Giá đặt</th>
+                                <th class="p-4 font-medium text-brand-green text-xs uppercase tracking-wider text-center">Khối lượng</th>
+                                <th class="p-4 font-medium text-brand-green text-xs uppercase tracking-wider text-right">Thành tiền (Giá chốt)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-brand-pink/30 font-light text-sm"></tbody>
+                    </table>
+                </div>
+                
+                <button id="btn-close-result" class="relative z-10 px-8 py-3 border border-brand-dark text-brand-dark hover:bg-brand-dark hover:text-brand-cream transition-colors rounded uppercase tracking-wider text-sm font-medium">Đóng Bảng Kết Quả</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initHostApp } from './app.js?v=19';
+        document.addEventListener('DOMContentLoaded', initHostApp);
+    </script>
+</body>
+</html>

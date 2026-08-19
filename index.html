@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phiên Đấu Giá Kín - Tulip Kem Pastel</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Be+Vietnam+Pro:wght@300;400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            cream: '#fdfbf7',
+                            pink: '#f2dede',
+                            rose: '#d9a8a8',
+                            green: '#4a5e42',
+                            dark: '#2c2925'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                        sans: ['"Be Vietnam Pro"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-brand-cream text-brand-dark font-sans antialiased min-h-screen">
+    <main class="grid grid-cols-1 lg:grid-cols-2 min-h-screen">
+        <!-- Visual Section (Left) -->
+        <section class="relative hidden lg:block overflow-hidden">
+            <img src="tulip3.png" alt="Bó tulip kem pastel" class="absolute inset-0 w-full h-full object-cover object-center" />
+            <!-- Overlay for text readability -->
+            <div class="absolute inset-0 bg-black/15"></div>
+            <div class="absolute bottom-12 left-12 text-white max-w-lg">
+                <p class="font-serif italic text-3xl mb-4 leading-[1.2]">
+                    “Gửi đến bạn sự thanh bình và những điều dịu êm nhất.”
+                </p>
+                <div class="space-y-4 font-light text-[15px] opacity-95">
+                    <p>Bó tulip kem pastel thanh thuần, cánh hoa mềm và dáng nụ thon nhẹ tạo cảm giác trang nhã, tinh tế và vô cùng dịu mắt.</p>
+                    <p><strong>Ý nghĩa:</strong> Tulip kem tượng trưng cho sự tinh khiết, thuần khiết và những tình cảm chân thành.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bidding Section (Right) -->
+        <section class="flex items-center justify-center p-8 lg:p-16 h-screen overflow-y-auto">
+            <div class="w-full max-w-md" id="player-container">
+                <header class="mb-10 text-center">
+                    <h1 class="font-serif text-6xl font-semibold mb-4 text-brand-green">Tulip Blanc</h1>
+                    <p class="text-sm uppercase tracking-[0.2em] text-brand-rose font-medium mb-6">Phiên Đấu Giá Kín</p>
+                    <div class="flex justify-center gap-8 text-sm border-y border-brand-pink py-4">
+                        <div class="text-center px-4">
+                            <p class="text-brand-rose mb-1">Tổng số lượng</p>
+                            <p class="font-serif text-3xl">100 bó</p>
+                        </div>
+                        <div class="text-center px-4">
+                            <p class="text-brand-rose mb-1">Giá khởi điểm</p>
+                            <p class="font-serif text-3xl">500.000đ/bó</p>
+                        </div>
+                    </div>
+                </header>
+
+                <div id="status-banner" class="text-center text-sm uppercase tracking-wider py-2 mb-8 bg-brand-pink/30 text-brand-green font-medium rounded">
+                    ĐANG MỞ ĐẤU GIÁ
+                </div>
+
+                <div id="bidding-section" class="space-y-6">
+                    <div class="grid grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-xs uppercase tracking-wider mb-2 text-brand-rose">Tên của bạn</label>
+                            <input type="text" id="player-name" placeholder="VD: Nguyễn Văn A" class="w-full bg-transparent border-b border-brand-rose/50 focus:border-brand-green py-2 outline-none transition-colors" required>
+                        </div>
+                        <div>
+                            <label class="block text-xs uppercase tracking-wider mb-2 text-brand-rose">Mã sinh viên</label>
+                            <input type="text" id="player-student-id" placeholder="VD: 12345678" class="w-full bg-transparent border-b border-brand-rose/50 focus:border-brand-green py-2 outline-none transition-colors" required>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-xs uppercase tracking-wider mb-2 text-brand-rose">Số lượng (Max 5)</label>
+                            <input type="number" id="player-shares" min="1" max="5" value="1" class="w-full bg-transparent border-b border-brand-rose/50 focus:border-brand-green py-2 outline-none transition-colors" required>
+                        </div>
+                        <div>
+                            <label class="block text-xs uppercase tracking-wider mb-2 text-brand-rose">Giá đặt (VNĐ/bó)</label>
+                            <input type="text" inputmode="numeric" id="player-price" value="500.000" class="w-full bg-transparent border-b border-brand-rose/50 focus:border-brand-green py-2 outline-none transition-colors font-sans" required>
+                        </div>
+                    </div>
+                    <p class="text-xs text-brand-rose italic mt-2">* Đặt giá cao để đảm bảo quyền sở hữu. Giá thanh toán cuối cùng sẽ là mức giá chốt (Clearing Price) thấp nhất.</p>
+                    
+                    <button id="btn-submit-bid" class="w-full bg-brand-green text-white py-4 mt-8 rounded uppercase tracking-wider text-sm font-medium hover:bg-[#3a4a34] transition-all transform hover:scale-[0.99] active:scale-[0.98]">
+                        ĐẶT LỆNH ĐẤU GIÁ
+                    </button>
+                </div>
+                
+                <div id="my-bids-section" class="mt-12 hidden">
+                    <h3 class="text-sm uppercase tracking-wider text-brand-rose mb-4 border-b border-brand-rose/30 pb-2">Các lệnh của bạn</h3>
+                    <div id="my-bids-list" class="space-y-3">
+                        <!-- Danh sách lệnh cá nhân -->
+                    </div>
+                </div>
+
+                <div id="waiting-section" class="hidden"></div>
+
+                <div id="result-section" class="hidden text-center mt-8">
+                    <h2 id="result-title" class="font-serif text-4xl md:text-5xl mb-3 text-brand-green"></h2>
+                    <p id="result-desc" class="font-light text-brand-dark mb-8"></p>
+                    
+                    <div id="result-box" class="border border-brand-green p-8 rounded-lg relative bg-white">
+                        <div id="result-box-label" class="absolute -top-3 left-1/2 -translate-x-1/2 bg-brand-cream px-4 text-xs uppercase tracking-wider font-semibold">Giá Chốt Phiên</div>
+                        <h3 id="result-clearing-price" class="font-serif text-5xl text-brand-green mt-2"></h3>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script type="module">
+        import { initPlayerApp } from './app.js?v=19';
+        document.addEventListener('DOMContentLoaded', initPlayerApp);
+    </script>
+</body>
+</html>
